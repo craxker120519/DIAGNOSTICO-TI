@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Completa: Diagnóstico y Solución de Problemas de Red</title>
+    <meta name="description" content="Guía completa para diagnosticar y resolver problemas en Routers, Switches Fortinet y optimización de sites de red con ejemplos prácticos">
+    <meta name="keywords" content="redes, diagnóstico, routers, switches, Fortinet, troubleshooting, redes informáticas">
+    <meta name="author" content="Tu Nombre">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/x-icon" href="https://cdn-icons-png.flaticon.com/512/2092/2092655.png">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Diagnóstico y Solución de Problemas de Red</h1>
+            <p class="subtitle">Guía completa con ejemplos prácticos para identificar y resolver problemas en Routers, Switches Fortinet y optimización de sites</p>
+            
+            <div class="language-selector">
+                <button class="lang-btn active" id="technicalBtn">Lenguaje Técnico</button>
+                <button class="lang-btn" id="informalBtn">Lenguaje Informal</button>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <!-- Introducción -->
+        <section class="content-section" id="introduction">
+            <div class="technical">
+                <h2>Introducción al Diagnóstico de Redes</h2>
+                <p>El diagnóstico efectivo de problemas de red requiere un enfoque sistemático basado en el modelo OSI y metodologías de troubleshooting estructuradas. Esta guía no solo lista problemas y soluciones, sino que explica <strong>CÓMO identificar</strong> cada problema específico y provee <strong>ejemplos prácticos</strong> de implementación de soluciones.</p>
+                <p>Para cada problema se detallará: síntomas específicos, metodología de diagnóstico, pasos de resolución y un ejemplo concreto de implementación.</p>
+            </div>
+            <div class="informal">
+                <h2>¿Problemas con tu red? Te enseñamos a diagnosticarlos</h2>
+                <p>Esta guía no solo te dice "haz esto", sino que te explica <strong>CÓMO saber qué problema tienes</strong> y te da <strong>ejemplos reales</strong> de cómo solucionarlo. Aprenderás a ser un detective de redes, identificando pistas y resolviendo misterios de conectividad.</p>
+                <p>Para cada problema verás: señales que te alertarán, cómo confirmar qué está pasando, pasos para arreglarlo y un caso práctico como si estuvieras frente al equipo.</p>
+            </div>
+        </section>
+        
+        <!-- Problemas comunes en Routers -->
+        <section class="content-section" id="router-problems">
+            <div class="technical">
+                <h2>Problemas Comunes en Routers: Diagnóstico, Solución y Ejemplos</h2>
+                
+                <div class="problem-category">
+                    <h3>1. Problemas de Enrutamiento y Tabla de Ruteo</h3>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>Rutas desaparecidas o incorrectas en la tabla de enrutamiento</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Síntomas específicos para identificar este problema:</h4>
+                            <ul>
+                                <li>Pérdida de conectividad selectiva hacia subredes específicas</li>
+                                <li>Traceroute muestra saltos inesperados o missing hops</li>
+                                <li>Comunicación asimétrica (trafico de ida funciona, de vuelta no)</li>
+                                <li>Rutas aparecen y desaparecen de la tabla de enrutamiento</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo diagnosticar este problema:</h4>
+                            <ol>
+                                <li>Ejecutar <code>show ip route [subred-problema]</code> para ver si la ruta existe</li>
+                                <li>Verificar fuente de la ruta (conectada, estática, dinámica)</li>
+                                <li>Revisar logs con <code>show log | include routing</code></li>
+                                <li>Para protocolos dinámicos: verificar vecinos con <code>show ip ospf neighbor</code></li>
+                                <li>Usar <code>debug ip routing</code> (con precaución) para ver cambios en tiempo real</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Pasos de solución:</h4>
+                            <ol>
+                                <li>Verificar configuración de protocolos de enrutamiento</li>
+                                <li>Revisar filtros de ruta (route-maps, distribute-lists)</li>
+                                <li>Comprobar resúmenes de ruta en la configuración</li>
+                                <li>Validar adjacencias y vecinos de enrutamiento</li>
+                                <li>Revisar métricas y distancias administrativas</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">📋 Ejemplo práctico:</div>
+                            <p><strong>Escenario:</strong> La subred 10.10.20.0/24 no es accesible desde el router central.</p>
+                            <p><strong>Diagnóstico:</strong></p>
+                            <div class="code-block">
+Router# show ip route 10.10.20.0
+% Network not in table
+                                
+Router# show ip ospf neighbor
+Interface    Neighbor ID     Pri   State
+FastEthernet0/0 192.168.1.2     1   FULL/BDR
+                                
+Router# show run | section router ospf
+router ospf 100
+ network 10.10.10.0 0.0.0.255 area 0
+ network 192.168.1.0 0.0.0.3 area 0
+ <strong>// Falta la declaración de la red 10.10.20.0/24</strong>
+                            </div>
+                            <p><strong>Solución:</strong></p>
+                            <div class="code-block">
+Router(config)# router ospf 100
+Router(config-router)# network 10.10.20.0 0.0.0.255 area 0
+Router(config-router)# end
+Router# clear ip ospf process
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>Problemas de convergencia de protocolos de enrutamiento</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Síntomas específicos para identificar este problema:</h4>
+                            <ul>
+                                <li>Tiempo excesivo para restablecer conectividad tras un cambio</li>
+                                <li>Rutas aparecen como "possibly down" o en estado inestable</li>
+                                <li>Incremento en mensajes de log relacionados con cambios de estado</li>
+                                <li>Flapping de rutas (aparecen y desaparecen repetidamente)</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo diagnosticar este problema:</h4>
+                            <ol>
+                                <li>Monitorear estado de vecinos con <code>show ip ospf neighbor detail</code></li>
+                                <li>Revisar timers con <code>show ip ospf interface [interfaz]</code></li>
+                                <li>Verificar mensajes de log</li>
+                                <li>Comprobar condiciones de capa 2 (errores CRC, colisiones)</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Pasos de solución:</h4>
+                            <ol>
+                                <li>Ajustar timers según best practices (hello/dead timers consistentes)</li>
+                                <li>Implementar BGP dampening para rutas inestables</li>
+                                <li>Optimizar designaciones DR/BDR en OSPF</li>
+                                <li>Configurar authentication entre routers</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">📋 Ejemplo práctico:</div>
+                            <p><strong>Escenario:</strong> Tras reiniciar un switch, la red tarda 2 minutos en recuperarse.</p>
+                            <p><strong>Diagnóstico:</strong></p>
+                            <div class="code-block">
+Router# show ip ospf interface GigabitEthernet0/1
+  Process ID 100, Router ID 1.1.1.1
+  <strong>State DR</strong>, Priority 1
+  <strong>No backup designated router on this network</strong>
+  Timer intervals configured, Hello 10, Dead 40
+                                
+Router# show log | include OSPF
+%OSPF-5-ADJCHG: Process 100, Nbr 2.2.2.2 on Gig0/1 from FULL to DOWN
+                            </div>
+                            <p><strong>Solución:</strong> Configurar prioridades para forzar elección de DR/BDR:</p>
+                            <div class="code-block">
+Router(config)# interface GigabitEthernet0/1
+Router(config-if)# ip ospf priority 100
+Router(config-if)# ip ospf hello-interval 5
+Router(config-if)# ip ospf dead-interval 20
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="problem-category">
+                    <h3>2. Problemas de NAT y ACLs</h3>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>Traducción NAT incompleta o incorrecta</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Síntomas específicos para identificar este problema:</h4>
+                            <ul>
+                                <li>Dispositivos internos no pueden acceder a recursos externos específicos</li>
+                                <li>Servicios expuestos no son accesibles desde Internet</li>
+                                <li>Conexiones se establecen pero se cierran inmediatamente</li>
+                                <li>Algunos protocolos funcionan (HTTP) pero otros no (FTP, VoIP)</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo diagnosticar este problema:</h4>
+                            <ol>
+                                <li>Verificar traducciones activas: <code>show ip nat translations</code></li>
+                                <li>Revisar estadísticas NAT: <code>show ip nat statistics</code></li>
+                                <li>Verificar configuración NAT</li>
+                                <li>Usar <code>debug ip nat</code> para ver traducciones en tiempo real</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Pasos de solución:</h4>
+                            <ol>
+                                <li>Verificar configuración de NAT estático/dinámico/PAT</li>
+                                <li>Comprobar orden de las ACLs en configuración NAT</li>
+                                <li>Validar que las interfaces correctas estén configuradas como inside/outside</li>
+                                <li>Revisar timeouts de traducciones NAT</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">📋 Ejemplo práctico:</div>
+                            <p><strong>Escenario:</strong> Servidor web interno no es accesible desde Internet.</p>
+                            <p><strong>Diagnóstico:</strong></p>
+                            <div class="code-block">
+Router# show run | section ip nat
+ip nat inside source list NAT_ACL interface Gig0/0 overload
+ip nat inside source static tcp 192.168.1.100 443 203.0.113.10 443
+<strong>// Falta la regla estática para el puerto 80</strong>
+                            </div>
+                            <p><strong>Solución:</strong> Agregar regla NAT estática para el puerto 80:</p>
+                            <div class="code-block">
+Router(config)# ip nat inside source static tcp 192.168.1.100 80 203.0.113.10 80
+Router(config)# end
+Router# clear ip nat translation *
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="informal">
+                <h2>Problemas Comunes en Routers: Cómo Saber Qué Tienes y Arreglarlo</h2>
+                
+                <div class="problem-category">
+                    <h3>1. Problemas de Direcciones y Rutas</h3>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>El router se "olvida" cómo llegar a ciertas partes de la red</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Señales de que tienes este problema:</h4>
+                            <ul>
+                                <li>Puedes acceder a Internet pero no a un servidor interno específico</li>
+                                <li>Algunas impresoras o computadoras en la red no responden</li>
+                                <li>Desde ciertos lugares de la oficina no se puede acceder a recursos compartidos</li>
+                                <li>La conexión funciona intermitentemente para ciertos destinos</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo confirmar que es este problema:</h4>
+                            <ol>
+                                <li>Haz ping desde el router hacia la dirección problemática</li>
+                                <li>Revisa si el router "sabe" cómo llegar ahí</li>
+                                <li>Verifica si otros routers vecinos tienen la misma información</li>
+                                <li>Revisa los logs del router para ver mensajes de error</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Cómo solucionarlo paso a paso:</h4>
+                            <ol>
+                                <li>Revisa que el router esté anunciando correctamente las redes locales</li>
+                                <li>Verifica que no haya reglas de filtrado que estén bloqueando rutas</li>
+                                <li>Asegúrate de que el router esté comunicándose con routers vecinos</li>
+                                <li>Reinicia el protocolo de enrutamiento si es necesario</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">🔧 Ejemplo del mundo real:</div>
+                            <p><strong>Situación:</strong> En una oficina con 3 pisos, las computadoras del 3er piso no pueden acceder al servidor de archivos del 2do piso.</p>
+                            <p><strong>Pistas:</strong></p>
+                            <ul>
+                                <li>Desde el router del 3er piso no puedes hacer ping al servidor</li>
+                                <li>El router no muestra la ruta hacia la red del servidor</li>
+                                <li>El router del 2do piso SÍ sabe llegar al servidor</li>
+                            </ul>
+                            <p><strong>Solución aplicada:</strong></p>
+                            <ol>
+                                <li>Entras al router del 3er piso y verificas su configuración</li>
+                                <li>Descubres que no está anunciando la red del servidor</li>
+                                <li>Agregas manualmente la ruta</li>
+                                <li>Reinicias la comunicación entre routers</li>
+                                <li>Pruebas y ahora sí puede acceder al servidor</li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>La red tarda mucho en estabilizarse después de un cambio</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Señales de que tienes este problema:</h4>
+                            <ul>
+                                <li>Después de apagar/encender un equipo, pasan varios minutos hasta que todo vuelve a funcionar</li>
+                                <li>Cuando hay un corte de luz, la red tarda 2-3 minutos en recuperarse</li>
+                                <li>Al agregar un nuevo equipo, algunos servicios dejan de funcionar temporalmente</li>
+                                <li>Ves luces parpadeando en los routers de manera "nerviosa"</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo confirmar que es este problema:</h4>
+                            <ol>
+                                <li>Cronometra cuánto tarda en recuperarse después de un cambio</li>
+                                <li>Revisa los mensajes de error en el router (logs)</li>
+                                <li>Observa cómo se comportan los routers entre sí</li>
+                                <li>Verifica si hay routers "indecisos"</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Cómo solucionarlo paso a paso:</h4>
+                            <ol>
+                                <li>Ajusta los tiempos de espera entre routers</li>
+                                <li>Define claramente qué router es el "líder" en cada área</li>
+                                <li>Configura estabilizadores para evitar cambios bruscos</li>
+                                <li>Asegúrate de que todos los routers usen la misma configuración</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">🔧 Ejemplo del mundo real:</div>
+                            <p><strong>Situación:</strong> En una escuela, cada vez que apagan el router de un aula, todas las aulas tardan 2 minutos en volver a tener Internet.</p>
+                            <p><strong>Pistas:</strong></p>
+                            <ul>
+                                <li>Al apagar un router, los demás empiezan a parpadear mucho</li>
+                                <li>Los routers parecen "confundidos" sobre quién debe guiar el tráfico</li>
+                                <li>No hay un router designado como principal</li>
+                            </ul>
+                            <p><strong>Solución aplicada:</strong></p>
+                            <ol>
+                                <li>Designas el router principal como el "jefe"</li>
+                                <li>Designas otro router como "suplente"</li>
+                                <li>Ajustas los tiempos para que los routers no se impacienten</li>
+                                <li>Ahora se recuperan en 30 segundos</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="problem-category">
+                    <h3>2. Problemas de Traducción de Direcciones (NAT)</h3>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>Dispositivos internos no pueden salir a Internet o servicios no son accesibles desde fuera</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Señales de que tienes este problema:</h4>
+                            <ul>
+                                <li>Las computadoras no pueden navegar por Internet</li>
+                                <li>El sitio web de tu empresa no carga desde fuera, pero sí desde dentro</li>
+                                <li>Algunas aplicaciones funcionan pero otras no</li>
+                                <li>Los usuarios externos no pueden conectarse a tus servidores</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo confirmar que es este problema:</h4>
+                            <ol>
+                                <li>Verifica si el router está traduciendo las direcciones correctamente</li>
+                                <li>Prueba desde dentro hacia fuera y desde fuera hacia dentro</li>
+                                <li>Revisa las reglas de traducción (NAT) en el router</li>
+                                <li>Comprueba si hay espacio para más traducciones</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Cómo solucionarlo paso a paso:</h4>
+                            <ol>
+                                <li>Verifica que el NAT esté activo y bien configurado</li>
+                                <li>Revisa el orden de las reglas (se aplican en orden)</li>
+                                <li>Asegúrate de que el router sepa qué es "adentro" y qué es "afuera"</li>
+                                <li>Agrega reglas específicas para servicios que necesitan ser accesibles desde Internet</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">🔧 Ejemplo del mundo real:</div>
+                            <p><strong>Situación:</strong> Una empresa tiene un servidor web interno. Los empleados pueden verla, pero los clientes desde sus casas no pueden acceder.</p>
+                            <p><strong>Pistas:</strong></p>
+                            <ul>
+                                <li>Desde dentro: funciona</li>
+                                <li>Desde fuera: no carga</li>
+                                <li>El router no está "presentando" el servidor interno al mundo</li>
+                            </ul>
+                            <p><strong>Solución aplicada:</strong></p>
+                            <ol>
+                                <li>Accedes al router y buscas la configuración de NAT</li>
+                                <li>Creas una regla: "puerto 80 de Internet → servidor interno"</li>
+                                <li>Pruebas desde tu celular con datos y ahora sí funciona</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Problemas comunes en Switches -->
+        <section class="content-section" id="switch-problems">
+            <div class="technical">
+                <h2>Problemas Comunes en Switches: Diagnóstico, Solución y Ejemplos</h2>
+                
+                <div class="problem-category">
+                    <h3>1. Problemas de VLAN y Spanning Tree</h3>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>Pérdida de conectividad inter-VLAN o intra-VLAN</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Síntomas específicos para identificar este problema:</h4>
+                            <ul>
+                                <li>Dispositivos en misma VLAN no pueden comunicarse entre sí</li>
+                                <li>Routing inter-VLAN falla aunque el router layer 3 esté configurado</li>
+                                <li>Etiquetado incorrecto de tramas</li>
+                                <li>Paquetes se pierden entre switches conectados por trunk</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo diagnosticar este problema:</h4>
+                            <ol>
+                                <li>Verificar configuración de puertos: <code>show interface [interfaz] switchport</code></li>
+                                <li>Comprobar nativa VLAN en enlaces trunk: <code>show interface trunk</code></li>
+                                <li>Validar allowed VLANs</li>
+                                <li>Revisar base de datos de VLANs: <code>show vlan brief</code></li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Pasos de solución:</h4>
+                            <ol>
+                                <li>Verificar configuración de puertos (access/trunk/híbridos)</li>
+                                <li>Comprobar nativa VLAN en enlaces trunk</li>
+                                <li>Validar allowed VLANs en enlaces trunk</li>
+                                <li>Sincronizar base de datos de VLANs entre switches</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">📋 Ejemplo práctico:</div>
+                            <p><strong>Escenario:</strong> Usuarios en VLAN 10 no pueden comunicarse con servidores en VLAN 20.</p>
+                            <p><strong>Diagnóstico:</strong></p>
+                            <div class="code-block">
+Switch# show vlan brief
+VLAN Name                             Status    Ports
+1    default                          active    Fa0/1, Fa0/2, Fa0/3
+10   USUARIOS                         active    Fa0/5, Fa0/6, Fa0/7
+20   SERVIDORES                       active    Fa0/9, Fa0/10
+                                
+Switch# show interface GigabitEthernet0/1 trunk
+Port        Vlans allowed on trunk
+Gig0/1      <strong>1,10</strong>  // FALTA VLAN 20
+                            </div>
+                            <p><strong>Solución:</strong> Agregar VLAN 20 a los VLANs permitidos:</p>
+                            <div class="code-block">
+Switch(config)# interface GigabitEthernet0/1
+Switch(config-if)# switchport trunk allowed vlan add 20
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>Bloqueos de puertos por Spanning Tree Protocol (STP)</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Síntomas específicos para identificar este problema:</h4>
+                            <ul>
+                                <li>Puertos en estado blocking cuando deberían estar forwarding</li>
+                                <li>Loops de capa 2 detectados</li>
+                                <li>Inestabilidad en red - conexiones que se caen y recuperan cíclicamente</li>
+                                <li>Alto uso de CPU en switches</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo diagnosticar este problema:</h4>
+                            <ol>
+                                <li>Verificar estado STP de puertos: <code>show spanning-tree interface [interfaz]</code></li>
+                                <li>Identificar root bridge: <code>show spanning-tree root</code></li>
+                                <li>Revisar prioridades STP: <code>show spanning-tree bridge</code></li>
+                                <li>Buscar loops con <code>show mac address-table count</code></li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Pasos de solución:</h4>
+                            <ol>
+                                <li>Verificar root bridge designado y prioridades STP</li>
+                                <li>Revisar configuración de PortFast, BPDUGuard</li>
+                                <li>Optimizar convergencia con Rapid-PVST+</li>
+                                <li>Implementar Loop Guard, Root Guard</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">📋 Ejemplo práctico:</div>
+                            <p><strong>Escenario:</strong> Un puerto que conecta un servidor crítico está bloqueado por STP.</p>
+                            <p><strong>Diagnóstico:</strong></p>
+                            <div class="code-block">
+Switch# show spanning-tree interface FastEthernet0/5
+VLAN0010       Desg <strong>BLK</strong> 19       128.5    P2p
+<strong>// Puerto en estado BLK (Blocking)</strong>
+                            </div>
+                            <p><strong>Solución:</strong> Configurar PortFast para puertos de acceso:</p>
+                            <div class="code-block">
+Switch(config)# interface FastEthernet0/5
+Switch(config-if)# spanning-tree portfast
+Switch(config-if)# spanning-tree bpduguard enable
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="informal">
+                <h2>Problemas Comunes en Switches: Cómo Saber Qué Tienes y Arreglarlo</h2>
+                
+                <div class="problem-category">
+                    <h3>1. Problemas de VLANs (Redes Virtuales)</h3>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>Los dispositivos no se ven aunque estén conectados al mismo switch</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Señales de que tienes este problema:</h4>
+                            <ul>
+                                <li>Computadoras en la misma área no pueden compartir archivos o imprimir</li>
+                                <li>Algunos departamentos no pueden acceder a recursos de otros</li>
+                                <li>Al conectar un dispositivo nuevo, no funciona como los demás</li>
+                                <li>La comunicación dentro de un mismo grupo es lenta o intermitente</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo confirmar que es este problema:</h4>
+                            <ol>
+                                <li>Verifica en qué VLAN está cada puerto del switch</li>
+                                <li>Comprueba que dispositivos que deberían comunicarse estén en la misma VLAN</li>
+                                <li>Revisa los cables entre switches para ver si pasan todas las VLANs necesarias</li>
+                                <li>Prueba comunicación entre dispositivos en la misma VLAN vs. diferentes VLANs</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Cómo solucionarlo paso a paso:</h4>
+                            <ol>
+                                <li>Verifica que todos los puertos estén en la VLAN correcta</li>
+                                <li>Revisa los cables de conexión entre switches (trunk)</li>
+                                <li>Asegúrate de que los switches tengan la misma lista de VLANs</li>
+                                <li>Configura correctamente los puertos que van a dispositivos vs. a otros switches</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">🔧 Ejemplo del mundo real:</div>
+                            <p><strong>Situación:</strong> En un hospital, las computadoras de enfermería no pueden acceder a los registros médicos.</p>
+                            <p><strong>Pistas:</strong></p>
+                            <ul>
+                                <li>Las computadoras de enfermería tienen IPs 10.1.10.xx</li>
+                                <li>El servidor de registros tiene IP 10.1.20.xx</li>
+                                <li>Los puertos de enfermería están en VLAN 10</li>
+                                <li>El puerto del servidor está en VLAN 20</li>
+                            </ul>
+                            <p><strong>Solución aplicada:</strong></p>
+                            <ol>
+                                <li>Cambias el puerto del servidor a VLAN 10</li>
+                                <li>O configuras el router para permitir comunicación entre VLANs</li>
+                                <li>Actualizas el cable entre switches para que permita ambas VLANs</li>
+                                <li>Verificas acceso</li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>Algunos puertos del switch se "apagan" automáticamente</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Señales de que tienes este problema:</h4>
+                            <ul>
+                                <li>Conexiones que dejan de funcionar repentinamente</li>
+                                <li>Luces de puertos que se apagan solas</li>
+                                <li>Al conectar un cable adicional entre switches, algunos puertos se desactivan</li>
+                                <li>Intermitencia en la conectividad</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo confirmar que es este problema:</h4>
+                            <ol>
+                                <li>Revisa el estado de los puertos en el switch (bloqueados/activos)</li>
+                                <li>Busca cables duplicados o conexiones en bucle</li>
+                                <li>Verifica si el switch está detectando posibles bucles (STP activo)</li>
+                                <li>Observa los logs del switch</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Cómo solucionarlo paso a paso:</h4>
+                            <ol>
+                                <li>Busca y elimina cables duplicados o conexiones en bucle</li>
+                                <li>Configura correctamente Spanning Tree (protocolo anti-bucles)</li>
+                                <li>Define qué switch es el principal</li>
+                                <li>Configura puertos de acceso con PortFast</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">🔧 Ejemplo del mundo real:</div>
+                            <p><strong>Situación:</strong> Cada vez que alguien conecta un pequeño switch adicional, varios puertos del switch principal se apagan.</p>
+                            <p><strong>Pistas:</strong></p>
+                            <ul>
+                                <li>El problema ocurre solo cuando se agregan switches pequeños</li>
+                                <li>Los switches principales muestran puertos bloqueados</li>
+                                <li>Hay mensajes sobre "loop detected"</li>
+                            </ul>
+                            <p><strong>Solución aplicada:</strong></p>
+                            <ol>
+                                <li>Identificas y eliminas conexiones duplicadas</li>
+                                <li>Configuras los puertos que van a usuarios finales con PortFast</li>
+                                <li>Educas al personal sobre cómo conectar switches</li>
+                                <li>Ahora no causa problemas</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Problemas específicos de Fortinet -->
+        <section class="content-section" id="fortinet-problems">
+            <div class="technical">
+                <h2>Problemas Específicos de Dispositivos Fortinet: Diagnóstico, Solución y Ejemplos</h2>
+                
+                <div class="problem-category">
+                    <h3>1. Problemas de Políticas y Sesiones</h3>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>Políticas de firewall no aplican correctamente</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Síntomas específicos para identificar este problema:</h4>
+                            <ul>
+                                <li>Tráfico permitido/denegado inconsistentemente</li>
+                                <li>Políticas que funcionaban dejan de funcionar sin cambios</li>
+                                <li>Alta prioridad en políticas no se respeta</li>
+                                <li>Sesiones no se establecen aunque políticas lo permitan</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo diagnosticar este problema:</h4>
+                            <ol>
+                                <li>Verificar orden de políticas: <code>diagnose firewall policy list</code></li>
+                                <li>Revisar conflictos entre políticas</li>
+                                <li>Comprobar objetos de dirección, servicio y schedule</li>
+                                <li>Usar diag debug flow</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Pasos de solución:</h4>
+                            <ol>
+                                <li>Verificar orden de políticas (se evalúan de arriba hacia abajo)</li>
+                                <li>Revisar conflictos entre políticas</li>
+                                <li>Comprobar que objetos referenciados existan</li>
+                                <li>Validar NAT (central vs. policy-based)</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">📋 Ejemplo práctico:</div>
+                            <p><strong>Escenario:</strong> Usuarios no pueden acceder a Internet aunque hay una política que lo permite.</p>
+                            <p><strong>Diagnóstico:</strong></p>
+                            <div class="code-block">
+FortiGate # diagnose firewall policy list
+policy index=1 name='Block P2P' action=deny
+policy index=2 name='Permit Internet' action=accept
+<strong>// Política 1 (deny) está antes que política 2 (accept)</strong>
+                            </div>
+                            <p><strong>Solución:</strong> Reordenar políticas:</p>
+                            <div class="code-block">
+FortiGate # config firewall policy
+FortiGate (policy) # move 1 after 2
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="informal">
+                <h2>Problemas Específicos de Dispositivos Fortinet</h2>
+                
+                <div class="problem-category">
+                    <h3>1. Problemas de Reglas de Firewall</h3>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>Las reglas de firewall no funcionan como esperaba</span>
+                        </div>
+                        
+                        <div class="symptoms">
+                            <h4>Señales de que tienes este problema:</h4>
+                            <ul>
+                                <li>Permite tráfico que debería bloquear</li>
+                                <li>Bloquea tráfico que debería permitir</li>
+                                <li>Comportamiento inconsistente</li>
+                                <li>Reglas que funcionaban dejan de funcionar</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="diagnosis">
+                            <h4>Cómo confirmar que es este problema:</h4>
+                            <ol>
+                                <li>Revisa el orden de las reglas (se aplican de arriba hacia abajo)</li>
+                                <li>Verifica si hay reglas en conflicto</li>
+                                <li>Comprueba que los objetos estén bien definidos</li>
+                                <li>Usa las herramientas de diagnóstico</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="solution">
+                            <h4>Cómo solucionarlo paso a paso:</h4>
+                            <ol>
+                                <li>Verifica el orden de las reglas</li>
+                                <li>Revisa si hay reglas generales antes de específicas</li>
+                                <li>Comprueba que los objetos de red existan</li>
+                                <li>Usa la herramienta de diagnóstico</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="example">
+                            <div class="example-title">🔧 Ejemplo del mundo real:</div>
+                            <p><strong>Situación:</strong> Quieren bloquear redes sociales excepto para marketing. Crean regla para bloquear para todos, luego permitir para marketing. Pero marketing tampoco puede acceder.</p>
+                            <p><strong>Pistas:</strong></p>
+                            <ul>
+                                <li>Regla de bloqueo está arriba (posición 1)</li>
+                                <li>Regla de permiso está abajo (posición 2)</li>
+                                <li>Cuando marketing intenta acceder, la regla 1 (bloqueo) coincide primero</li>
+                            </ul>
+                            <p><strong>Solución aplicada:</strong></p>
+                            <ol>
+                                <li>Inviertes el orden: permiso para marketing primero</li>
+                                <li>Ahora cuando marketing accede, encuentra primero la regla de permiso</li>
+                                <li>Cuando otros acceden, caen en la de bloqueo</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Metodología de diagnóstico paso a paso -->
+        <section class="content-section" id="diagnostic-methodology">
+            <div class="technical">
+                <h2>Metodología de Diagnóstico Paso a Paso con Ejemplos</h2>
+                
+                <div class="highlight">
+                    <h3>Ejemplo Completo de Aplicación de Metodología</h3>
+                    <p><strong>Escenario:</strong> Usuarios no pueden acceder a un servidor de aplicaciones interno (10.10.50.100).</p>
+                </div>
+                
+                <ol class="step-list">
+                    <li>
+                        <h3>Definición del Problema</h3>
+                        <ul>
+                            <li><strong>Síntomas:</strong> Usuarios en VLAN 10 no pueden acceder al servidor en VLAN 50</li>
+                            <li><strong>Afectados:</strong> Todos los usuarios en subred 10.10.10.0/24</li>
+                            <li><strong>Cuándo:</strong> Reportado hoy a las 9:00 AM</li>
+                            <li><strong>Último cambio:</strong> Actualización de switch a las 2:00 AM</li>
+                        </ul>
+                    </li>
+                    
+                    <li>
+                        <h3>Aislamiento de Capa OSI</h3>
+                        <table class="diagnostic-table">
+                            <thead>
+                                <tr>
+                                    <th>Capa</th>
+                                    <th>Verificación</th>
+                                    <th>Resultado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Capa 1 (Física)</td>
+                                    <td>LEDs, cableado</td>
+                                    <td>✅ OK</td>
+                                </tr>
+                                <tr>
+                                    <td>Capa 2 (Enlace)</td>
+                                    <td>show interface status</td>
+                                    <td>✅ OK</td>
+                                </tr>
+                                <tr>
+                                    <td>Capa 3 (Red)</td>
+                                    <td>ping, traceroute</td>
+                                    <td>❌ PROBLEMA</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </li>
+                    
+                    <li>
+                        <h3>Identificación de Punto de Falla</h3>
+                        <div class="code-block">
+User# traceroute 10.10.50.100
+ 1  10.10.10.1  1 ms
+ 2  10.10.20.1  2 ms
+ 3  * * *
+<strong>// Falla después del router core</strong>
+
+RouterCore# show ip route 10.10.50.100
+Routing entry for 10.10.50.0/24
+  Known via "ospf 100", via 10.10.30.2
+<strong>// Ruta existe</strong>
+                        </div>
+                    </li>
+                    
+                    <li>
+                        <h3>Formulación y Prueba de Hipótesis</h3>
+                        <div class="code-block">
+RouterDist# show ip route 10.10.50.100
+% Network not in table
+<strong>// ¡El router de distribución no tiene ruta!</strong>
+                        </div>
+                    </li>
+                    
+                    <li>
+                        <h3>Implementación de Solución</h3>
+                        <div class="code-block">
+RouterDist(config)# router ospf 100
+RouterDist(config-router)# network 10.10.50.0 0.0.0.255 area 0
+                        </div>
+                    </li>
+                    
+                    <li>
+                        <h3>Verificación y Monitoreo</h3>
+                        <ol>
+                            <li>Desde usuario: ping → ✅ Responde</li>
+                            <li>Desde router: ping → ✅ Responde</li>
+                            <li>Aplicación: acceso → ✅ Funciona</li>
+                            <li>Monitoreo 24h: establecer alertas</li>
+                            <li>Documentación: actualizar diagramas</li>
+                        </ol>
+                    </li>
+                </ol>
+            </div>
+            
+            <div class="informal">
+                <h2>Cómo Diagnosticar Problemas de Red: Ejemplo Práctico</h2>
+                
+                <div class="highlight">
+                    <h3>Caso Real Paso a Paso</h3>
+                    <p><strong>Situación:</strong> Empleados de contabilidad no pueden acceder al sistema de nóminas.</p>
+                </div>
+                
+                <ol class="step-list">
+                    <li>
+                        <h3>Entender Qué Pasa</h3>
+                        <ul>
+                            <li>¿Qué no pueden hacer? → "No podemos entrar al sistema de nóminas"</li>
+                            <li>¿Quiénes? → "Solo contabilidad, ventas sí puede"</li>
+                            <li>¿Desde cuándo? → "Desde hoy en la mañana"</li>
+                            <li>¿Cambios? → "Anoche hicieron mantenimiento en el switch"</li>
+                        </ul>
+                    </li>
+                    
+                    <li>
+                        <h3>Revisar lo Básico</h3>
+                        <ul>
+                            <li>Cables conectados ✅</li>
+                            <li>Luces de switches parpadean normal ✅</li>
+                            <li>Servidor encendido ✅</li>
+                            <li>Router funcionando ✅</li>
+                        </ul>
+                    </li>
+                    
+                    <li>
+                        <h3>Probar Conectividad</h3>
+                        <div class="example">
+                            <p><strong>Pruebas:</strong></p>
+                            <ol>
+                                <li>Desde contabilidad: ping al servidor → ❌ No responde</li>
+                                <li>Desde contabilidad: ping a Internet → ✅ Responde</li>
+                                <li>Desde ventas: ping al servidor → ✅ Responde</li>
+                                <li>Desde router: ping a ambos → ✅ Responde</li>
+                            </ol>
+                        </div>
+                    </li>
+                    
+                    <li>
+                        <h3>Identificar el Problema Exacto</h3>
+                        <ul>
+                            <li>Switch de contabilidad: puertos en VLAN 20</li>
+                            <li>Servidor: en VLAN 10</li>
+                            <li>Anoche actualizaron el switch</li>
+                            <li>¡Posiblemente borraron configuración de comunicación entre VLANs!</li>
+                        </ul>
+                    </li>
+                    
+                    <li>
+                        <h3>Probar Soluciones</h3>
+                        <div class="example">
+                            <p><strong>Prueba 1:</strong> Verificar reglas en router → Regla desactivada</p>
+                            <p><strong>Prueba 2:</strong> Verificar VLANs en switch → ¡VLAN 10 no permitida en puerto del router!</p>
+                            <p><strong>Solución:</strong> Agregar VLAN 10 al puerto → ✅ ¡Funciona!</p>
+                        </div>
+                    </li>
+                    
+                    <li>
+                        <h3>Verificar y Prevenir</h3>
+                        <ul>
+                            <li>Varios empleados prueban → ✅ Todos funcionan</li>
+                            <li>Monitoreo 1 hora → ✅ Estable</li>
+                            <li>Documentación → "Actualización borró configuración"</li>
+                            <li>Prevención → Backup automático de configuración</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+        </section>
+        
+        <!-- Herramientas y comandos útiles -->
+        <section class="content-section" id="tools">
+            <div class="technical">
+                <h2>Herramientas y Comandos Esenciales</h2>
+                
+                <div class="problem-category">
+                    <h3>Comandos de Diagnóstico por Plataforma</h3>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>Cisco IOS/IOS-XE</span>
+                        </div>
+                        <div class="solution">
+                            <ul>
+                                <li><code>show interface [interface]</code> - Estado, contadores, errores</li>
+                                <li><code>show ip route [network]</code> - Tabla de enrutamiento</li>
+                                <li><code>show running-config</code> - Configuración activa</li>
+                                <li><code>show log</code> - Registros del sistema</li>
+                                <li><code>show process cpu | memory</code> - Utilización de recursos</li>
+                                <li><code>traceroute [destination]</code> - Ruta hacia destino</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>FortiGate CLI</span>
+                        </div>
+                        <div class="solution">
+                            <ul>
+                                <li><code>get system performance status</code> - Estado de rendimiento</li>
+                                <li><code>diagnose debug flow</code> - Rastreo de decisión de políticas</li>
+                                <li><code>get router info routing-table all</code> - Tabla de enrutamiento</li>
+                                <li><code>diagnose sys session list</code> - Sesiones activas</li>
+                                <li><code>execute ping [destination]</code> - Prueba de conectividad</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="informal">
+                <h2>Herramientas y Comandos Útiles</h2>
+                
+                <div class="problem-category">
+                    <h3>Comandos Básicos que Debes Conocer</h3>
+                    
+                    <div class="problem-item">
+                        <div class="problem-title">
+                            <span>En Windows (Cmd o PowerShell)</span>
+                        </div>
+                        <div class="solution">
+                            <ul>
+                                <li><code>ipconfig /all</code> - Muestra tu configuración de red</li>
+                                <li><code>ping [dirección]</code> - Prueba si llegas a otro dispositivo</li>
+                                <li><code>tracert [dirección]</code> - Muestra la ruta que sigue tu conexión</li>
+                                <li><code>nslookup [dominio]</code> - Verifica si el DNS funciona</li>
+                                <li><code>netstat -an</code> - Muestra conexiones activas</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Conclusión final -->
+        <section class="content-section" id="final-conclusion">
+            <div class="technical">
+                <h2>Conclusión: Metodología de Diagnóstico Efectiva</h2>
+                <p>La clave del diagnóstico efectivo:</p>
+                <ol>
+                    <li><strong>Enfoque sistemático:</strong> Seguir metodología estructurada</li>
+                    <li><strong>Herramientas adecuadas:</strong> Comandos específicos para cada plataforma</li>
+                    <li><strong>Documentación:</strong> Registrar hallazgos y cambios</li>
+                    <li><strong>Ejemplos concretos:</strong> Casos de referencia para comparar</li>
+                    <li><strong>Validación completa:</strong> No asumir soluciones parciales</li>
+                </ol>
+                <div class="tip">
+                    <p><strong>Recordatorio:</strong> El 80% de los problemas de red se resuelven en capas 1-3. Comience por verificar conectividad física, configuración de interfaces y tablas de enrutamiento.</p>
+                </div>
+            </div>
+            <div class="informal">
+                <h2>En Resumen: Así Diagnosticas Como un Experto</h2>
+                <p>Lo más importante:</p>
+                <ol>
+                    <li><strong>No entres en pánico:</strong> La mayoría tienen solución</li>
+                    <li><strong>Sigue los pasos en orden:</strong> Físico → Básico → Configuraciones → Servicios</li>
+                    <li><strong>Compara lo que funciona con lo que no:</strong> La diferencia es la pista</li>
+                    <li><strong>Un cambio a la vez:</strong> Para saber qué arregló el problema</li>
+                    <li><strong>Documenta todo:</strong> Te servirá para la próxima vez</li>
+                </ol>
+                <div class="tip">
+                    <p><strong>Consejo final:</strong> Cada problema que resuelves te hace mejor para el siguiente. ¡La experiencia se gana resolviendo!</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>Guía Completa de Diagnóstico y Solución de Problemas de Red con Ejemplos Prácticos</p>
+            <p>Esta guía proporciona metodologías y ejemplos para diagnóstico de problemas de red. Siempre pruebe cambios en entorno controlado.</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">© 2023 - Creado para la comunidad de redes</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
